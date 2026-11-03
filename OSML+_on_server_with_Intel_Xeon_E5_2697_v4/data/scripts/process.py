@@ -145,7 +145,6 @@ def process_B(n_threads=N_CORES):
                     dfs[(core_idx, way_idx)] = df
                     all_allos.append((core_idx,way_idx))
 
-
             for core_idx in range(N_CORES):
                 for way_idx in range(N_WAYS):
                     path_case = path_RPS + "/" + "{}+{}+{}+{}+{}".format(name, n_thread, RPS, core_idx, way_idx)
@@ -154,8 +153,8 @@ def process_B(n_threads=N_CORES):
                     df = pd.read_csv(path_case)
                     for i in range(df.shape[0]):
                         to_allo=random.sample(all_allos, 1)[0]
-                        df.loc[i,"Target_Cache"]=way_2_cache(to_allo[1],MB_PER_WAY)
-                        df.loc[i,"Target_Core"]=to_allo[0]
+                        df.loc[i,"Target_Cache"]=way_2_cache(to_allo[1]+1,MB_PER_WAY)
+                        df.loc[i,"Target_Core"]=to_allo[0]+1
                         df.loc[i,"QoS"]=QOS_TARGET[name]/lats[to_allo]
 
                     RPS_df = pd.concat([RPS_df,df], ignore_index=True, sort=False)

@@ -8,9 +8,9 @@ import subprocess
 from functools import wraps
 
 def any_2_byte(val):
-    if chr(val[-1] == "g"):
+    if val[-1] == "g":
         res = float(val[:-1]) * 1024 * 1024
-    elif chr(val[-1] == "m"):
+    elif val[-1] == "m":
         res = float(val[:-1]) * 1024
     else:
         res = float(val)

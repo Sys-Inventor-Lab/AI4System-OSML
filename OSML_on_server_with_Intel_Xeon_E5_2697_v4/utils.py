@@ -8,16 +8,13 @@ import subprocess
 from functools import wraps
 
 def any_2_byte(val):
-    try:
-        if chr(val[-1] == "g"):
-            res = float(val[:-1]) * 1024 * 1024
-        elif chr(val[-1] == "m"):
-            res = float(val[:-1]) * 1024
-        else:
-            res = float(val)
-        return res
-    except ValueError:
-        return None
+    if val[-1] == "g":
+        res = float(val[:-1]) * 1024 * 1024
+    elif val[-1] == "m":
+        res = float(val[:-1]) * 1024
+    else:
+        res = float(val)
+    return res
 
 
 def cache_2_way(cache, mb_per_way):

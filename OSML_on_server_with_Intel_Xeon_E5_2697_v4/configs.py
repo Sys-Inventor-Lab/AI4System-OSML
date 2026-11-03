@@ -354,12 +354,9 @@ def init_platform_conf():
     CORE_INDEX = list(range(0, N_CORES))
     # List of Physical cores. The hyper-threading is enabled. Two logical cores share the same physical core. e.g., logical cores with index 0 and 18 are on one physical core, they share the L1 and L2 cache.
     PHYSICAL_CORES = [item[0] for item in core_info if item[2] == 0]
-    N_WAYS = int(subprocess.check_output(
-        "cat /sys/devices/system/cpu/cpu0/cache/index3/ways_of_associativity", shell=True))
-    MB_PER_WAY = int(subprocess.check_output(
-        "cat /sys/devices/system/cpu/cpu0/cache/index3/size", shell=True).decode().rstrip("K\n")) / 1024 / N_WAYS
-    N_COS = int(subprocess.check_output(
-        "pqos -I -d | grep COS | awk {'print $3'}", shell=True).split()[0])
+    N_WAYS = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/ways_of_associativity", shell=True))
+    MB_PER_WAY = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/size", shell=True).decode().rstrip("K\n")) / 1024 / N_WAYS
+    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True).decode().splitlines()[0])
     MBA_SUPPORT = False
     MAX_THREADS = N_CORES
     WAY_INDEX = list(range(N_WAYS))

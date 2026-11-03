@@ -366,7 +366,7 @@ def init_platform_conf():
     N_WAYS = 20
     #MB_PER_WAY = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/size", shell=True).decode().rstrip("K\n")) / 1024 / N_WAYS
     MB_PER_WAY=2.25
-    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True))
+    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True).decode().splitlines()[0])
     MBA_SUPPORT = False
     MAX_THREADS = N_CORES
     WAY_INDEX = list(range(N_WAYS))

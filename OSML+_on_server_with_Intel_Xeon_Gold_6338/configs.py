@@ -364,7 +364,7 @@ def init_platform_conf():
     PHYSICAL_CORES = [item[0] for item in core_info if item[2] == 0]
     N_WAYS = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/ways_of_associativity", shell=True))
     MB_PER_WAY = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/size", shell=True).decode().rstrip("K\n")) / 1024 / N_WAYS
-    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True))
+    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True).decode().splitlines()[0])
     MBA_SUPPORT = False
     MAX_THREADS = N_CORES
     WAY_INDEX = list(range(N_WAYS))

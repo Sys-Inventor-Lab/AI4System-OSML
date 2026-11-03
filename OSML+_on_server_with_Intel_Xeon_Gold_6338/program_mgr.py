@@ -591,7 +591,7 @@ class program_mgr:
         action=defaultdict(int,action)
 
         idle = self.resource_idle()
-        if action["cores"]+app.core_len<=0 or action["ways"]+app.way_len<=0:
+        if action["cores"] + app.core_len <= 0 or action["ways"] + app.way_len <= 0:
             return False
         elif idle["cores"]>=action["cores"] and idle["ways"]>=action["ways"]:
             self.allocate_diff(app.name, action, propagate = True)
@@ -606,14 +606,28 @@ class program_mgr:
             sorted_programs = list(sorted(self.programs.keys(), key=lambda x: self.get_slack(x)))
             sorted_programs.remove(name)
             solution = None
-            # If no solution is found
-            if solution is None:
-                if SHARING: # Share resources with the application with the best QoS
-                    pass
-                else: # Deprive resources from the app with the best QoS
-                    for name in sorted_programs:
-                        if self.programs[name].core_len-cores_required > 0 and self.programs[name].way_len-ways_required > 0:
-                            solution = {"method":"separate", "policy":[{"name":name,"cores": cores_required, "ways": ways_required}]}
+            if SHARING: # Share resources with the application with the best QoS
+                for victim_name in sorted_programs:
+                    victim = self.programs[victim_name]
+                    if victim.sharing_policies:
+                        continue
+                    if victim.core_len-cores_required <= 0 or victim.way_len-ways_required <= 0:
+                        continue
+                    solution = {"method":"sharing", "policy":[{
+                        "name": victim_name,
+                        "cores": cores_required,
+                        "ways": ways_required,
+                    }]}
+                    break
+            else: # Deprive resources from the app with the best QoS
+                for name in sorted_programs:
+                    if self.programs[name].core_len-cores_required > 0 and self.programs[name].way_len-ways_required > 0:
+                        solution = {"method":"separate", "policy":[{
+                            "name":name,
+                            "cores": cores_required, 
+                            "ways": ways_required
+                        }]}
+                        break
             if solution is None:
                 return False
             if solution["method"]=="separate":
@@ -650,19 +664,27 @@ class program_mgr:
         if not isinstance(names,list):
             names=[names]
         for name in names:
+            app=self.programs[name]
             model_c_features = self.get_normalized_features(name, C_FEATURES["s"])
             max_index, noise_action = model_c.choose_action(model_c_features)
             action_resource, action_step = ACTION_SPACE[max_index]
+            target_allocation = {"cores": app.core_len, "ways": app.way_len} 
+            action = defaultdict(int)
             if action_resource is not None:
-                action = defaultdict(int)
+                if app.is_under_provision() and action_step < 0:
+                    action_step = 0
                 action[action_resource] = action_step
+                if action_resource == "cores":
+                    target_allocation["cores"] = target_allocation["cores"] + action_step
+                elif action_resource == "ways":
+                    target_allocation["ways"] = target_allocation["ways"] + action_step
                 res = self.adjust_using_model_B(name,action)
             else:
-                res = True
                 action={"cores":0,"ways":0}
+                res = True
 
             idle=self.resource_idle()
-            predicted_QoS=self.use_model_B([name],[action])[name]
+            predicted_QoS=self.use_model_B([name],[target_allocation])[name]
 
             self.last_action.append({
                                 "time":time.time(),

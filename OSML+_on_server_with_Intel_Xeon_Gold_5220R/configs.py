@@ -111,17 +111,17 @@ def init():
                   }
 
     # Max load that can satisfy QoS target. Note that the max load may vary on different platforms.
-    MAX_LOAD = {"img-dnn": 1000,#3700,
-                "xapian": 1800,#2900,
+    MAX_LOAD = {"img-dnn": 3700,
+                "xapian": 2900,
                 "moses": 800,
                 "sphinx": 15,
-                "specjbb": 6000,#14000,
+                "specjbb": 14000,
                 "masstree": 1200,
                 "mongodb": 9000,
                 "memcached": 1280 * 1024,
-                "login": 800,#1500,
+                "login": 1500,
                 "nginx": 300 * 1024,
-                "ads": 300,#500,
+                "ads": 500,
                 "mysql": 190000,
                 "silo": 2400,
                 "redis": 66000,
@@ -363,7 +363,7 @@ def init_platform_conf():
     PHYSICAL_CORES = [item[0] for item in core_info if item[2] == 0]
     N_WAYS = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/ways_of_associativity", shell=True))
     MB_PER_WAY = int(subprocess.check_output("cat /sys/devices/system/cpu/cpu0/cache/index3/size", shell=True).decode().rstrip("K\n")) / 1024 / N_WAYS
-    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True))
+    N_COS = int(subprocess.check_output("pqos -I -d | grep COS | awk {'print $3'}", shell=True).decode().splitlines()[0])
     MBA_SUPPORT = False
     MAX_THREADS = N_CORES
     WAY_INDEX = list(range(N_WAYS))
